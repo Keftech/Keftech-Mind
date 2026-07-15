@@ -34,16 +34,13 @@ const SAMPLE_TOPICS = {
 // calculation examples rather than prose-heavy conceptual writing.
 const CALCULATION_HEAVY = ["Mathematics", "Physics", "Chemistry", "Accounting", "Economics", "Biochemistry", "Geology and Mining"];
 
-const FREE_WEEKLY_LIMIT = 3;
+const FREE_DAILY_LIMIT = 10;
 const USAGE_KEY = "ktsc_usage";
 
 function getWeekStart() {
   const now = new Date();
-  const day = now.getDay();
-  const diff = now.getDate() - day + (day === 0 ? -6 : 1);
-  const monday = new Date(now.setDate(diff));
-  monday.setHours(0, 0, 0, 0);
-  return monday.getTime();
+  now.setHours(0, 0, 0, 0);
+  return now.getTime();
 }
 
 function getUsage() {
@@ -135,7 +132,7 @@ function StudyCompanion() {
 
   const handleExplain = async () => {
     if (!topic.trim()) return;
-    if (usage.count >= FREE_WEEKLY_LIMIT) {
+    if (usage.count >= FREE_DAILY_LIMIT) {
       setStage("locked");
       return;
     }
@@ -148,24 +145,17 @@ function StudyCompanion() {
     setRevealed({});
     setLikelyRevealed({});
     try {
-      const isCalc = CALCULATION_HEAVY.includes(subject);
-      const prompt = isCalc
-        ? `You are a patient tutor helping a Nigerian university student master "${topic}" in "${subject}" (${faculty}), a calculation-based topic. Spend almost all your explanation on step-by-step worked examples, not prose. Structure it as:
+      const prompt = `You are a patient, thorough tutor helping a Nigerian university student fully understand "${topic}" in "${subject}" (${faculty}).
 
-1. A one-sentence plain statement of what "${topic}" involves and the core formula(s) or method needed
-2. 2-3 fully worked example problems, each solved step by step with every calculation shown (state the formula, substitute values, show the arithmetic, state the final answer with correct units) — go from a simple case to a slightly harder one
-3. Common calculation mistakes students make on this topic (sign errors, wrong formula, missed units, etc.) and how to avoid them
-4. One short line on the typical way this is tested in a course exam
+First, judge for yourself whether "${topic}" specifically is a computational topic (mastering it means solving formulas or numeric problems) or a conceptual topic (mastering it means understanding ideas, processes, or theory). Do not assume based on the subject alone — ${subject} can contain both kinds of topics, and this specific one may be either.
 
-Write 450-600 words total. Use plain sentence-case section labels followed by a colon, no markdown asterisks or bold symbols. Show formulas and workings as plain text lines (e.g. "Force = mass x acceleration" then the substituted numbers on the next line), not LaTeX. Do not restate the topic name as a title.`
-        : `You are a patient, thorough tutor helping a Nigerian university student fully understand "${topic}" in the subject "${subject}" (${faculty}). Explain it in clear, simple language but go deep enough that a student could pass a course test on this alone. Structure it as:
+If it is computational: dedicate almost the entire explanation to 2-3 fully worked example problems, solved step by step (state the formula, substitute values, show the arithmetic, give the final answer with correct units), going from a simple case to a harder one, plus common calculation mistakes and how to avoid them.
 
-1. A one-sentence plain-language definition
-2. Core concepts broken into 3-5 clearly labeled sections, each with a short explanation and, where useful, a worked example or relatable analogy
-3. Common mistakes or confusions students have with this topic, and how to avoid them
-4. A short closing line on why this topic matters or how it tends to show up in exams
+If it is conceptual: explain in clear plain language, structured into 3-5 labeled sections each with a short explanation and a worked example or relatable analogy where useful, plus common conceptual mistakes or confusions.
 
-Write 450-600 words. Use plain sentence-case section labels followed by a colon, no markdown asterisks or bold symbols — clean prose with clear paragraph breaks only. Do not restate the topic name as a title.`;
+End with a short line on why this matters or how it's typically tested.
+
+Write 450-600 words. Use plain sentence-case section labels followed by a colon, no markdown asterisks or bold symbols, no LaTeX. Do not restate the topic name as a title.`;
       const text = await callClaude(prompt, 1500);
       setExplanation(text.trim());
       setUsage(recordUsage());
@@ -183,8 +173,7 @@ Write 450-600 words. Use plain sentence-case section labels followed by a colon,
     setAnswers({});
     setRevealed({});
     try {
-      const isCalc = CALCULATION_HEAVY.includes(subject);
-      const prompt = `Create exactly 5 multiple choice questions testing understanding of "${topic}" in "${subject}", for a Nigerian university student. ${isCalc ? "This is a calculation-based topic — make at least 3 of the 5 questions numeric problems the student must actually solve (give specific numbers), not just definition recall. The explanation field should show the key calculation step, not just state the answer." : "Mix basic recall and applied understanding, similar to a course test."}
+      const prompt = `Create exactly 5 multiple choice questions testing understanding of "${topic}" in "${subject}", for a Nigerian university student. First judge whether "${topic}" specifically is computational or conceptual — do not assume based on the subject alone. If computational, make at least 3 of the 5 questions numeric problems the student must actually solve (give specific numbers), with the explanation field showing the key calculation step. If conceptual, focus on definitions, comparisons, and applied understanding rather than forcing in calculations.
 
 Respond with ONLY a raw JSON array, nothing before or after it, no markdown fences. Keep each explanation field under 20 words so the response stays compact. Exact shape:
 [{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."}]`;
@@ -203,8 +192,7 @@ Respond with ONLY a raw JSON array, nothing before or after it, no markdown fenc
     setPanelLoading(true);
     setLikelyRevealed({});
     try {
-      const isCalc = CALCULATION_HEAVY.includes(subject);
-      const prompt = `You are an experienced Nigerian university lecturer setting a course test on "${topic}" in "${subject}" (${faculty}). Predict the 4 most likely exam questions on this topic, in the pattern typical of Nigerian university exams. ${isCalc ? 'This is a calculation-based topic, so most of the 4 questions should be numeric problems to solve (e.g. "Calculate...", "A sample of... find...", "Determine...") rather than definition questions, matching how this topic is actually examined.' : '(e.g. "Define...", "Differentiate between...", "Explain three factors...", "With the aid of examples, discuss...")'}
+      const prompt = `You are an experienced Nigerian university lecturer setting a course test on "${topic}" in "${subject}" (${faculty}). Predict the 4 most likely exam questions on this topic, in the pattern typical of Nigerian university exams. First judge whether "${topic}" specifically is computational or conceptual — do not assume based on the subject alone. If computational, most questions should be numeric problems to solve (e.g. "Calculate...", "Determine..."). If conceptual, use patterns like "Define...", "Differentiate between...", "Explain three factors...", "With the aid of examples, discuss..."
 
 For each question also give the key points a strong answer would need to cover (3-5 short bullet points, not full sentences), and an approximate mark allocation typical for such a question (e.g. "10 marks").
 
@@ -278,9 +266,9 @@ Respond with ONLY a raw JSON array, nothing before or after it, no markdown fenc
             </div>
           </div>
           <div className="max-w-3xl mx-auto mt-2 text-[11px] text-[#8B93A7]">
-            {usage.count >= FREE_WEEKLY_LIMIT
-              ? <span className="text-[#C9A227]">Free explanations used up for this week</span>
-              : <span>{FREE_WEEKLY_LIMIT - usage.count} of {FREE_WEEKLY_LIMIT} free explanations left this week</span>}
+            {usage.count >= FREE_DAILY_LIMIT
+              ? <span className="text-[#C9A227]">Free explanations used up for today</span>
+              : <span>{FREE_DAILY_LIMIT - usage.count} of {FREE_DAILY_LIMIT} free explanations left today</span>}
           </div>
         </header>
 
@@ -291,7 +279,7 @@ Respond with ONLY a raw JSON array, nothing before or after it, no markdown fenc
                 <Icon className="text-[18px] text-[#C9A227]">🎓</Icon>
               </div>
               <div className="font-display font-semibold text-[16px] text-[#F3E9C7] mb-2">
-                You've used your {FREE_WEEKLY_LIMIT} free explanations this week
+                You've used your {FREE_DAILY_LIMIT} free explanations this week
               </div>
               <div className="text-[13px] text-[#8B93A7] mb-5">
                 Unlock unlimited explanations, quizzes, and likely exam questions for the rest of the semester.
@@ -306,7 +294,7 @@ Respond with ONLY a raw JSON array, nothing before or after it, no markdown fenc
                 Unlock on WhatsApp
               </a>
               <div className="text-[11px] text-[#5B6376] mt-4">
-                Free explanations reset every Monday.
+                Free explanations reset at Midnight.
               </div>
             </div>
           )}
