@@ -261,7 +261,7 @@ Respond with ONLY a raw JSON array, nothing before or after it, no markdown fenc
               <Icon className="text-[18px] text-[#C9A227]">🎓</Icon>
             </div>
             <div>
-              <div className="font-display font-bold text-[15px] tracking-wide">KefTech Mind</div>
+              <div className="font-display font-bold text-[15px] tracking-wide">Mind</div>
               <div className="text-[11px] text-[#8B93A7]">Explain any topic. Test yourself. Know what's likely to come up.</div>
             </div>
           </div>
@@ -286,7 +286,7 @@ Respond with ONLY a raw JSON array, nothing before or after it, no markdown fenc
               </div>
               
               <a
-                href="https://wa.me/2340000000000?text=Hi%2C%20I%27d%20like%20to%20unlock%20unlimited%20access%20to%20the%20Study%20Companion"
+                href="https://wa.me/2347016283283text=HiMind"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-block bg-[#C9A227] text-[#0B1220] font-semibold px-5 py-2.5 rounded-lg text-[13.5px] hover:bg-[#DDB93A] transition-colors"
