@@ -255,6 +255,11 @@ Respond with ONLY a raw JSON array, nothing before or after it, no markdown fenc
       `}</style>
 
       <div className="grain min-h-screen">
+        <div className="bg-[#C9A227]/10 border-b border-[#C9A227]/20 px-6 py-2.5 text-center">
+          <span className="text-[11.5px] text-[#F3E9C7]">
+            You're testing an early version of Mind. Some features are still being developed — we'd love your feedback to help us improve before the official launch.
+          </span>
+        </div>
         <header className="border-b border-[#C9A227]/15 px-6 py-5">
           <div className="max-w-3xl mx-auto flex items-center gap-3">
             <div className="w-9 h-9 rounded-md bg-[#C9A227]/15 flex items-center justify-center card-edge">
